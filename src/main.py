@@ -1,21 +1,30 @@
 import cv2
 
-index = 0 
-camera1 = cv2.VideoCapture(index)
+from arm_tracker import ArmTracker 
+import time
 
-success, frame= camera1.read()
+index = 0 #default camera is indexed at 0
+camera = cv2.VideoCapture(index)
+armTracker = ArmTracker("./models/pose_landmarker_full.task")
 
-def cameraCaptureWorking(camera:cv2.VideoCapture= 1):
-    return camera.isOpened()
 
-while cameraCaptureWorking(camera1):
-    success, frame= camera1.read()
-    cameraCaptureWorking(camera1)
-    cv2.imshow("Camera",frame)
-    quitKey = ord('q')
-    waitKey = cv2.waitKey(1) & 0xFF #bitwise and operation between the input and 255
-    if not success or quitKey == waitKey: 
+while camera.isOpened():
+    success, frame= camera.read()
+
+    if not success:
         break
 
-camera1.release()
+    cv2.imshow("Camera",frame)
+    quitKey = ord('q') #get unicode
+    waitKey = cv2.waitKey(1) & 0xFF #bitwise and operation between the input and 255
+    timestamp_ms = int(time.monotonic()*1000)
+    landmarks = armTracker.detect(frame,timestamp_ms).pose_landmarks
+
+    if quitKey == waitKey: 
+        break
+    print(len(landmarks))
+
+
+armTracker.close()
+camera.release()
 cv2.destroyAllWindows()
