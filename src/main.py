@@ -18,11 +18,21 @@ while camera.isOpened():
     quitKey = ord('q') #get unicode
     waitKey = cv2.waitKey(1) & 0xFF #bitwise and operation between the input and 255
     timestamp_ms = int(time.monotonic()*1000)
-    landmarks = armTracker.detect(frame,timestamp_ms).pose_landmarks
 
+    people = armTracker.detect(frame,timestamp_ms)
+    arm = armTracker.get_arm_landmarks(people,"right") #tuple of (shoulder,elbow,wrist)
+    if arm is not None:
+        shoulder,elbow,wrist = arm
+
+        print(f"x:{wrist.x:.4f}|y:{wrist.y:.4f}|z:{wrist.z:.4f}",end="\r")
+        print(f"shoulder:{shoulder.visibility:.4f}|elbow:{elbow.visibility:.4f}|wrist:{wrist.visibility:.4f}",end="\r")
+
+
+
+    #force quit
     if quitKey == waitKey: 
         break
-    print(len(landmarks))
+
 
 
 armTracker.close()

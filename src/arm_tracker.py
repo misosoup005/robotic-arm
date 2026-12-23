@@ -9,6 +9,7 @@ class ArmTracker:
         self.base_options = python.BaseOptions(model_asset_path=modelPath)
         self.options = vision.PoseLandmarkerOptions(base_options=self.base_options,running_mode=vision.RunningMode.VIDEO, num_poses=1)
         self.detector = vision.PoseLandmarker.create_from_options(self.options)
+        
 
     def detect(self,frame:np.ndarray,timestamp_ms: int):
         rgb_frame = cv2.cvtColor(frame,cv2.COLOR_BGR2RGB)
@@ -19,6 +20,7 @@ class ArmTracker:
 
 
     def get_arm_landmarks(self,result,side:str):
+        
         if result.pose_landmarks == []:
             return 
 
@@ -35,7 +37,16 @@ class ArmTracker:
         else:
             raise ValueError
         
-        
+        visibillity_threshold = 0.7
+        min_visibility = min(shoulder.visibility,elbow.visibility,wrist.visibility)
+        if min_visibility < visibillity_threshold:
+            return
+
+        for joint in (shoulder,elbow,wrist):
+            if  not(joint.x <0 and joint.x>1 and joint.y <0 and joint.y>1):
+                return
+
+
         return (shoulder,elbow,wrist)
         
 
