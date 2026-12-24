@@ -43,12 +43,25 @@ class ArmTracker:
             return
 
         for joint in (shoulder,elbow,wrist):
-            if  not(joint.x <0 and joint.x>1 and joint.y <0 and joint.y>1):
+            if  not(joint.x >=0 and joint.x<=1 and joint.y >=0 and joint.y<=1):
                 return
 
 
         return (shoulder,elbow,wrist)
-        
+
+    def calculate_angle(self,arm:tuple):
+        shoulder,elbow,wrist = arm
+
+        a = (shoulder.x-elbow.x,shoulder.y-elbow.y)
+        b = (wrist.x - elbow.x,wrist.y - elbow.y)
+        mod_a = np.linalg.norm(a)
+        mod_b = np.linalg.norm(b)
+        if mod_a == 0 or mod_b == 0 :
+            return 
+        delta = np.degrees(np.arccos(np.dot(a,b)/(mod_a*mod_b))) #dot product and convert to degrees from rad
+        delta = np.clip(delta,-1,1) 
+        return delta
+
 
     def close(self):
         self.detector.close()
