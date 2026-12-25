@@ -1,11 +1,14 @@
 import cv2
 
 from arm_tracker import ArmTracker 
+from tracker import Tracker
+from hand_tracker import HandTracker
 import time
 
 index = 0 #default camera is indexed at 0
 camera = cv2.VideoCapture(index)
 armTracker = ArmTracker("./models/pose_landmarker_full.task")
+handTracker = HandTracker("./models/hand_landmarker.task")
 
 
 while camera.isOpened():
@@ -20,22 +23,32 @@ while camera.isOpened():
     timestamp_ms = int(time.monotonic()*1000)
 
     people = armTracker.detect(frame,timestamp_ms)
-    arm = armTracker.get_arm_landmarks(people,"right") #tuple of (shoulder,elbow,wrist)
-    if arm is not None:
-        shoulder,elbow,wrist = arm
+    hands = handTracker.detect(frame,timestamp_ms)
+     
+    body = armTracker.get_arm_landmarks(people,"right") #tuple of (shoulder,elbow,wrist)
+    hand = handTracker.get_hand_landmarkers(hands,"right") #tuple of (wrist, thumb,index, middle_mcp)
+    for landmarks in (body,hand):
+        if landmarks is None:
+            continue
+
         points = []
-        for joint in arm:
-            points.append((round(joint.x*(width-1)),round(joint.y*(height-1))))
+        for joint in landmarks:
+            x = round(joint.x * (width-1))
+            y = round(joint.y * (height-1))
+            points.append((x,y))
 
-        for i in points:
-            x,y = i
-            
-            cv2.circle(frame,(x,y),8,(0,255,0),-1)
-            cv2.line(frame,points[0],points[1],(0,255,0),1)
-            cv2.line(frame,points[1],points[2],(0,255,0),1)
+        for i in range(len(points)):
+            cv2.circle(frame, points[i],8,(0,255,0,),-1)
+            if i <= len(points)-1:
+                cv2.line(frame,points[i],points[i+1],(0,255,0),1)
 
-        elbow_angle = armTracker.calculate_angle(arm)
-        
+        if landmarks is body:
+            elbow_angle = armTracker.calculate_angle(body[1:],width,height)
+            shoulder_angle = armTracker.calculate_angle(body[:3],width,height)
+            if elbow_angle is not None:
+                cv2.putText(frame,f"elbow angle:{elbow_angle:.1f} deg",points[2],cv2.FONT_HERSHEY_SIMPLEX,1.2,(0,255,0),1)
+
+
     cv2.imshow("Camera",frame)
     quitKey = ord('q') #get unicode
     waitKey = cv2.waitKey(1) & 0xFF #bitwise and operation between the input and 255
@@ -52,5 +65,6 @@ while camera.isOpened():
 
 
 armTracker.close()
+handTracker.close()
 camera.release()
 cv2.destroyAllWindows()
