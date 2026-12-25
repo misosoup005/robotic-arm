@@ -8,7 +8,7 @@ ArmTracker inherits `detect()` from [tracker.py](src/tracker.py) and still defin
 
 ## Run the tracker
 
-From the repository root on macOS or Linux, use Python 3.14 and a webcam. Startup requires both `models/pose_landmarker_full.task` and `models/hand_landmarker.task`. The hand model is currently untracked.
+From the repository root on macOS or Linux, use Python 3.14 and a webcam. Startup requires both `models/pose_landmarker_full.task` and `models/hand_landmarker.task`. The hand model is staged for commit.
 
 ```sh
 python3 -m venv .venv
@@ -37,17 +37,20 @@ The reading measures the bend in the 2D image. Pointing your forearm toward the 
 2. [arm_tracker.py](src/arm_tracker.py) tracks one person. It accepts either arm, and the camera loop selects the right one. The shoulder, elbow and wrist must be in frame with visibility scores of at least 0.7. The hip is returned without these checks.
 3. The tracker scales horizontal and vertical differences by frame width and height. This preserves angles on rectangular video frames.
 4. `calculate_angle` measures the angle at the middle of three landmarks. For the elbow, pass the shoulder, elbow and wrist in that order. The function clips the normalised dot product to the range −1 to 1 before applying inverse cosine.
-5. Drawing runs only when the arm is detected. It unpacks the hand without checking for a missing detection and connects all eight points in one chain when both are available.
+5. The drawing loop skips missing groups and draws circles for each detected point. It connects adjacent points within each group and labels the elbow only during the body iteration.
 
 ## Troubleshooting
 
-- **No skeleton** — A hand alone produces no overlay. An arm without a detected hand causes a TypeError when unpacking the hand.
 - **Model file missing** — Run from the repository root and check that `models/pose_landmarker_full.task` is present.
 - **Overlapping joints** — If either segment has zero length, the calculation returns `None`. The elbow label skips unavailable readings.
+
+## 3D simulation in progress
+
+Run `python src/simulation.py` to view a closed cylindrical base and two spherical joints centred at (0, 0, 8) and (0, 0, 24) cm. The lower joint touches the base. `draw_link()` calculates the length and unit direction and skips coincident endpoints. It does not draw the cylinder yet. Motion and camera integration are pending.
 
 ## Next milestones
 
 - Display the shoulder angle at the shoulder when available.
 - Check hip visibility and frame bounds before calculating shoulder elevation.
-- Handle missing hands independently, and correct and display the grip ratio before mapping it to the gripper.
+- Correct and display the grip ratio before mapping it to the gripper.
 - Map tracked movements to robot joints and test the physical arm.
