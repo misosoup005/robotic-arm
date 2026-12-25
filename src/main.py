@@ -39,7 +39,7 @@ while camera.isOpened():
 
         for i in range(len(points)):
             cv2.circle(frame, points[i],8,(0,255,0,),-1)
-            if i <= len(points)-1:
+            if i <len(points)-1:
                 cv2.line(frame,points[i],points[i+1],(0,255,0),1)
 
         if landmarks is body:
