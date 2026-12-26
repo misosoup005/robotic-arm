@@ -150,6 +150,12 @@ class Simulation:
         self.ax.set_zlim(-20,60)
         self.ax.set_box_aspect((3,3,4))
 
+    def update_from_camera(self,yaw,shoulder_angle,elbow_angle):
+        self.ax.clear()
+        self.setup_axes()
+        self.draw_arm(yaw,shoulder_angle,elbow_angle)
+        plt.pause(0.001)
+
     def update(self,frame):
         self.ax.clear()
         self.setup_axes()
