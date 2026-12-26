@@ -1,5 +1,6 @@
 import cv2
 
+
 from arm_tracker import ArmTracker 
 from tracker import Tracker
 from hand_tracker import HandTracker
@@ -29,11 +30,12 @@ while camera.isOpened():
     hand = handTracker.get_hand_landmarkers(hands,"right") #tuple of (wrist, thumb,index, middle_mcp)
     for landmarks in (body,hand):
         if landmarks is None:
+            cv2.putText(frame,"Get your body in Frame",(round(0.75*width),round(0.2*height)),cv2.FONT_HERSHEY_SIMPLEX,1.2,(165,0,199),1)
             continue
 
         points = []
         for joint in landmarks:
-            x = round(joint.x * (width-1))
+            x = round(joint.x * (width-1)) 
             y = round(joint.y * (height-1))
             points.append((x,y))
 
@@ -63,6 +65,7 @@ while camera.isOpened():
         break
 
 
+ 
 
 armTracker.close()
 handTracker.close()

@@ -8,7 +8,9 @@ ArmTracker inherits `detect()` from [tracker.py](src/tracker.py) and still defin
 
 ## Run the tracker
 
-From the repository root on macOS or Linux, use Python 3.14 and a webcam. Startup requires both `models/pose_landmarker_full.task` and `models/hand_landmarker.task`. The hand model is staged for commit.
+The unfinished duplicate `forward_kinematics()` in `src/main.py` currently causes a syntax error at line 69. Remove that block before running the tracker. The standalone simulation runs separately.
+
+From the repository root on macOS or Linux, use Python 3.14 and a webcam. Startup requires both `models/pose_landmarker_full.task` and `models/hand_landmarker.task`. Both models are tracked in Git.
 
 ```sh
 python3 -m venv .venv
@@ -37,7 +39,7 @@ The reading measures the bend in the 2D image. Pointing your forearm toward the 
 2. [arm_tracker.py](src/arm_tracker.py) tracks one person. It accepts either arm, and the camera loop selects the right one. The shoulder, elbow and wrist must be in frame with visibility scores of at least 0.7. The hip is returned without these checks.
 3. The tracker scales horizontal and vertical differences by frame width and height. This preserves angles on rectangular video frames.
 4. `calculate_angle` measures the angle at the middle of three landmarks. For the elbow, pass the shoulder, elbow and wrist in that order. The function clips the normalised dot product to the range −1 to 1 before applying inverse cosine.
-5. The drawing loop skips missing groups and draws circles for each detected point. It connects adjacent points within each group and labels the elbow only during the body iteration.
+5. The drawing loop shows “Get your body in Frame” when either group is missing, skips that group and draws circles for each detected point. It connects adjacent points within each group and labels the elbow only during the body iteration.
 
 ## Troubleshooting
 
@@ -46,7 +48,9 @@ The reading measures the bend in the 2D image. Pointing your forearm toward the 
 
 ## 3D simulation in progress
 
-Run `python src/simulation.py` to view a closed cylindrical base and two spherical joints centred at (0, 0, 8) and (0, 0, 24) cm. The lower joint touches the base. `draw_link()` calculates the length and unit direction and skips coincident endpoints. It does not draw the cylinder yet. Motion and camera integration are pending.
+Run `python src/simulation.py` for a repeating 360-frame base rotation. Yaw increases by 1° per frame while shoulder elevation ranges from 30° to 90° and the elbow angle ranges from 75° to 165°.
+
+`forward_kinematics()` returns shoulder, elbow and wrist positions using a 16 cm upper arm and a 12 cm forearm. Camera integration is pending.
 
 ## Next milestones
 
